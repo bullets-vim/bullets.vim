@@ -7,7 +7,7 @@
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 > ⭐ Using Neovim?
-> 
+>
 > Checkout the Neovim Lua port here - https://github.com/bullets-vim/bullets.nvim 😄
 
 # Description
@@ -173,6 +173,21 @@ let g:bullets_auto_indent_after_colon = 1 " default = 1
 " a. text
 " b. text:
 "   i. text
+```
+
+Move the text after the cursor into a new bullet when hitting `<cr>` in the middle of a bullet (insert mode):
+
+```vim
+" Example (| is cursor):
+" - first |second
+
+let g:bullets_add_bullet_on_split = 0 " default = 0
+" - first
+" |second
+
+let g:bullets_add_bullet_on_split = 1
+" - first
+" - |second
 ```
 
 Maximum number of alphabetic characters to use for bullets:

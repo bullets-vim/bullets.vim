@@ -167,6 +167,23 @@ If you would like to promote bullet instead of deleting it, add the following to
   `let g:bullets_delete_last_bullet_if_empty = 2`
 
 
+Bullet on line split
+-------------------------------
+By default bullets.vim only adds a new bullet when the return key is pressed
+at the end of a line. Pressing it in the middle of a bullet splits the line
+without a bullet.
+
+If you would like the text after the cursor to move into a new bullet, add the
+following to your .vimrc
+
+  `let g:bullets_add_bullet_on_split = 1`
+
+  - first |second
+  becomes
+  - first
+  - |second
+
+
 Maintain right padding on bullets
 ---------------------------------
 By default bullets.vim will try to pad bullets with enough spaces to align a

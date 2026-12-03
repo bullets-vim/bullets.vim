@@ -34,6 +34,57 @@ describe("Bullets.vim", function()
       end)
     end)
 
+    describe("on return key when cursor is not at EOL and g:bullets_add_bullet_on_split is enabled", function()
+      before_each(function()
+        vim.g.bullets_add_bullet_on_split = 1
+      end)
+
+      it("moves the text after the cursor into a new bullet", function()
+        helpers.new_buffer({
+          "# Hello there",
+          "- this is the first bullet",
+        })
+        helpers.feedkeys("G0fbi<CR>second <Esc>")
+        assert.are.same({
+          "# Hello there",
+          "- this is the first",
+          "- second bullet",
+        }, helpers.get_lines())
+      end)
+
+      it("moves the text after the cursor into the next numeric bullet", function()
+        helpers.new_buffer({
+          "# Hello there",
+          "1. this is the first bullet",
+          "2. this is the last bullet",
+        })
+        helpers.feedkeys("2G0fbi<CR>second <Esc>")
+        assert.are.same({
+          "# Hello there",
+          "1. this is the first",
+          "2. second bullet",
+          "3. this is the last bullet",
+        }, helpers.get_lines())
+      end)
+
+      it("splits a line without a bullet as usual", function()
+        local saved_fo = vim.o.formatoptions
+        vim.cmd("set formatoptions-=r")
+        helpers.new_buffer({
+          "# Hello there",
+          "this is not a bullet",
+        })
+        helpers.feedkeys("G0fbi<CR>")
+        helpers.feedkeys("isecond <Esc>")
+        vim.o.formatoptions = saved_fo
+        assert.are.same({
+          "# Hello there",
+          "this is not a ",
+          "second bullet",
+        }, helpers.get_lines())
+      end)
+    end)
+
     describe("on return key when cursor is at EOL", function()
       it("adds a new bullet if the previous line had a known bullet type", function()
         helpers.test_bullet_inserted(
