@@ -126,6 +126,12 @@ if !exists('g:bullets_auto_indent_after_colon')
   let g:bullets_auto_indent_after_colon = 1
 endif
 
+if !exists('g:bullets_add_bullet_on_split')
+  " Should <cr> in the middle of a bullet move the text after the cursor into
+  " a new bullet (1) or split the line without a bullet (0)?
+  let g:bullets_add_bullet_on_split = 0
+endif
+
 " ------------------------------------------------------   }}}
 
 " Parse Bullet Type -------------------------------------------  {{{
@@ -565,23 +571,33 @@ endfun
 fun! s:insert_new_bullet()
   let l:curr_line_num = line('.')
   let l:next_line_num = l:curr_line_num + g:bullets_line_spacing
+  let l:normal_mode = mode() ==# 'n'
+  " when splitting, look for the bullet in the text before the cursor and
+  " carry the text after the cursor into the new bullet
+  let l:split = !l:normal_mode && !s:is_at_eol() && g:bullets_add_bullet_on_split
+  let l:text_after_cursor = ''
+  if l:split
+    let l:line = getline(l:curr_line_num)
+    let l:split_col = col('.')
+    let l:text_after_cursor = substitute(strpart(l:line, l:split_col - 1), '^\s\+', '', '')
+    call setline(l:curr_line_num, substitute(strpart(l:line, 0, l:split_col - 1), '\s\+$', '', ''))
+  endif
   let l:curr_indent = indent(l:curr_line_num)
   let l:closest_bullet_types = s:closest_bullet_types(l:curr_line_num, l:curr_indent)
   let l:bullet = s:resolve_bullet_type(l:closest_bullet_types)
   " need to find which line starts the previous bullet started at and start
   " searching up from there
   let l:send_return = 1
-  let l:normal_mode = mode() ==# 'n'
   let l:indent_next = s:line_ends_in_colon(l:curr_line_num) && g:bullets_auto_indent_after_colon
 
   " check if current line is a bullet and we are at the end of the line (for
   " insert mode only)
-  if l:bullet != {} && (l:normal_mode || s:is_at_eol())
+  if l:bullet != {} && (l:normal_mode || l:split || s:is_at_eol())
     " was any text entered after the bullet?
     if l:bullet.text_after_bullet ==# ''
       " We don't want to create a new bullet if the previous one was not used,
       " instead we want to delete the empty bullet - like word processors do
-      if g:bullets_delete_last_bullet_if_empty
+      if g:bullets_delete_last_bullet_if_empty && !l:split
         if g:bullets_delete_last_bullet_if_empty == 1
           call setline(l:curr_line_num, '')
         elseif g:bullets_delete_last_bullet_if_empty == 2
@@ -606,10 +622,10 @@ fun! s:insert_new_bullet()
 
       " insert next bullet
       call append(l:curr_line_num, l:next_bullet_list)
+      call setline(l:next_line_num, getline(l:next_line_num) . l:text_after_cursor)
 
-
-      " go to next line after the new bullet
-      let l:col = strlen(getline(l:next_line_num)) + 1
+      " go to the start of the new bullet's text
+      let l:col = strlen(getline(l:next_line_num)) - strlen(l:text_after_cursor) + 1
       call setpos('.', [0, l:next_line_num, l:col])
 
       " indent if previous line ended in a colon
@@ -617,7 +633,7 @@ fun! s:insert_new_bullet()
         " demote the new bullet
         call s:change_line_bullet_level(-1, l:next_line_num)
         " reset cursor position after indenting
-        let l:col = strlen(getline(l:next_line_num)) + 1
+        let l:col = strlen(getline(l:next_line_num)) - strlen(l:text_after_cursor) + 1
         call setpos('.', [0, l:next_line_num, l:col])
       elseif g:bullets_renumber_on_change
         call s:renumber_whole_list()
@@ -625,6 +641,12 @@ fun! s:insert_new_bullet()
 
       let l:send_return = 0
     endif
+  endif
+
+  if l:split && l:send_return
+    " no bullet was added, so restore the line and split it as usual
+    call setline(l:curr_line_num, l:line)
+    call cursor(l:curr_line_num, l:split_col)
   endif
 
   if l:send_return || l:normal_mode

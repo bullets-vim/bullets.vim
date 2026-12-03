@@ -39,6 +39,7 @@ function M.reset_config()
   vim.g.bullets_custom_mappings = {}
   vim.g.bullets_max_alpha_characters = 2
   vim.g.bullets_auto_indent_after_colon = 1
+  vim.g.bullets_add_bullet_on_split = 0
   vim.g.bullets_line_spacing = 1
   vim.g.bullets_renumber_on_change = 1
   vim.g.bullets_nested_checkboxes = 1
