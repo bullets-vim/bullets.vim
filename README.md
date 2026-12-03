@@ -7,7 +7,7 @@
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 > ⭐ Using Neovim?
-> 
+>
 > Checkout the Neovim Lua port here - https://github.com/bullets-vim/bullets.nvim 😄
 
 # Description
